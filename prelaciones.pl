@@ -49,5 +49,25 @@ cadena(A, B, [A | Resto]) :-
     cadena(Z, B, Resto).
 
 % no_miembro(+X, +Lista)
+% El átomo X no aparece como ningún elemento de la lista Lista.
+no_miembro(_, []).
+no_miembro(X, [Cabeza | Cola]) :-
+    X \== Cabeza,
+    no_miembro(X, Cola).
 
 % cadena_segura(+A, ?B, ?Camino)
+% Camino es una lista de materias sin repetidos que empieza en A, termina en B,
+% y en la que cada materia prela directamente a la siguiente.
+cadena_segura(A, B, Camino) :-
+    cadena_segura_aux(A, B, [A], Camino).
+
+% cadena_segura_aux(+Actual, ?B, +Visitados, ?Camino)
+% Camino es una continuación válida desde Actual hasta B sin repetir materias
+% ya presentes en Visitados.
+cadena_segura_aux(Actual, B, Visitados, [Actual, B]) :-
+    prela(Actual, B),
+    no_miembro(B, Visitados).
+cadena_segura_aux(Actual, B, Visitados, [Actual | Resto]) :-
+    prela(Actual, Z),
+    no_miembro(Z, Visitados),
+    cadena_segura_aux(Z, B, [Z | Visitados], Resto).
