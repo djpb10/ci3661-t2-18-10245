@@ -1,0 +1,76 @@
+Uso de IA: Deepseek + Geminis ambas en chat online
+
+Se usaron para determinar errores en ejcuciones que no terminaban, ejecuciones
+que terminaban abruptamente, como en el ciclo infinito del problema 1, así
+como en los cambios de orden para comprender mejor el comportamiento.
+También un error en la compilación de las pruebas, la libréría plunit no funcionaba
+correctamente.
+
+
+
+
+
+
+
+
+Repuesta 1.c)
+
+--- Primera pregunta
+Para la consulta prelacion_total(ma1111, X), Prolog devuelve soluciones indefinidamente 
+cada vez que se pide la siguiente con ; (repitiendo materias una y otra vez, incluyendo 
+X = ma1111), y nunca termina ni devuelve false. Prolog recorre el árbol de búsqueda en 
+profundidad, de izquierda a derecha, y siempre intenta primero la cláusula base (prela(A, B)) 
+antes que la recursiva. Al comenzar en ma1111, primero encuentra sus prelaciones directas 
+(ma1112, ci2525) mediante el caso base y deja puntos de elección abiertos para el caso 
+recursivo.
+
+Al pedir más respuestas con ;, entra en el caso recursivo (prela(ma1111, Z), prelacion_total(Z, X)), 
+avanza por la rama de ci2525 y va produciendo todas las materias alcanzables como éxitos 
+parciales cada vez que aplica el caso base en niveles más profundos. Al llegar a ci4721, 
+el nuevo hecho prela(ci4721, ma1111) hace que la llamada recursiva vuelva a invocar 
+prelacion_total(ma1111, X). Como no existe registro de nodos visitados, se genera un subárbol 
+idéntico al inicial a mayor profundidad, creando una rama infinita que continúa arrojando 
+las mismas respuestas en ciclo cada vez que ve ;.
+
+--- Segunda pregunta
+Para la consulta prelacion_total(ci3661, ma1111), Prolog devuelve de inmediato false. En prelaciones.pl, 
+ci3661 no tiene ningún hecho, prela(ci3661, B)(es un nodo sumidero/terminal del grafo original). 
+Al evaluar prelacion_total(ci3661, ma1111), primero prueba la cláusula base prela(ci3661, ma1111), 
+que falla inmediatamente porque no existe ese hecho. Luego prueba la cláusula recursiva: prela(ci3661, Z), 
+prelacion_total(Z, ma1111). La primera meta prela(ci3661, Z) también falla porque ci3661 no 
+prela a ninguna materia, por lo que esta consulta termina inmediatamente devolviendo false.
+
+--- Tercera pregunta
+Sin el ciclo devuelve exactamente las mismas respuestas, pero en otro orden (primero las más 
+lejanas/profundas y por último las prelaciones directas), y al pedir más con ; termina correctamente 
+en false. Prolog prueba las cláusulas de arriba abajo y recorre el árbol en profundidad. 
+Al poner la regla recursiva primero, desciende por la rama recursiva prela(ma1111, Z), prelacion_total(Z, X) 
+hasta llegar al fondo del grafo (donde prela(Z, _) falla) y, al hacer backtracking, va aplicando 
+la segunda cláusula (el caso base) desde los nodos más profundos hacia arriba.
+
+Con ciclo se cuelga de inmediato sin dar ni siquiera la primera respuesta (hasta agotar la pila).
+Como la cláusula recursiva está primero, Prolog siempre elige seguir bajando por prela(A, Z), 
+prelacion_total(Z, X) antes de intentar el caso base. Al existir el ciclo ma1111 -> ... -> ci4721 -> ma1111, 
+la primera rama izquierda del árbol de búsqueda es infinita; el motor nunca llega al fondo ni hace 
+backtracking hacia la segunda cláusula.
+
+--- Cuarta pregunta
+Para prelacion_total(ma1111, X) sin ciclo, primero entrega las prelaciones directas con la cláusula 
+base (X = ma1112, X = ci2525) y, al pedir más respuestas con ;, devuelve todas las demás materias 
+alcanzables (en orden creciente según la longitud del camino: primero a distancia 2, luego 3, etc.). 
+Sin embargo, después de entregar la última respuesta válida, al pedir una más esperando false, se cuelga 
+(desbordamiento de pila). Esto ocurre porque prelacion_total(Z, X) se llama con Z y X libres: primero 
+usa el caso base prela(Z, X) y filtra con prela(ma1111, Z) (obteniendo caminos de longitud 2); luego 
+entra en la cláusula recursiva de nuevo para probar caminos de longitud 3, 4, etc. Como la recursión 
+está a la izquierda y no hay condición de parada sobre la longitud, al agotarse los caminos reales en 
+el grafo sigue expandiendo llamadas recursivas indefinidamente buscando caminos cada vez más largos.
+
+Para prelacion_total(ma1111, X) con ciclo, bajo la misma mecánica (por niveles de longitud de camino), 
+continúa devolviendo soluciones indefinidamente cada vez que ve ;, repitiendo materias una y 
+otra vez al dar vueltas por el ciclo ma1111 -> ... -> ci4721 -> ma1111, sin llegar a terminar.
+
+Para prelacion_total(ci3661, ma1111) (con o sin ciclo), a diferencia de la versión original que devolvía 
+false de inmediato, ahora se cuelga de inmediato sin terminar. Al fallar el caso base prela(ci3661, ma1111), 
+entra a la cláusula recursiva y evalúa primero prelacion_total(Z, ma1111) antes de comprobar prela(ci3661, Z). 
+Como prela(ci3661, Z) siempre falla (y sin ciclo prela(Z, ma1111) tampoco existe), la recursión por la izquierda 
+sigue desplegando nuevas llamadas a prelacion_total(Z', ma1111) indefinidamente hasta agotar la pila
