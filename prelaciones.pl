@@ -28,6 +28,14 @@ prela(ci3725, ci4721).
 % ------------------------------------------------- tus predicados
 
 % prelacion_total(?A, ?B)
+% La materia A prela directa (caso base) 
+% o indirectamente a la materia B (recursión).
+
+prelacion_total(A, B) :-
+    prela(A, B).
+prelacion_total(A, B) :-
+    prela(A, Z),
+    prelacion_total(Z, B).
 
 % cadena(?A, ?B, ?Camino)
 
