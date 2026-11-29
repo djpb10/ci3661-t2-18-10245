@@ -15,7 +15,8 @@ correctamente.
 
 Repuesta 1.c)
 
---- Primera pregunta
+--- Primera pregunta  ¿Qué pasa con la consulta prelacion_total(ma1111, X) si 
+se piden todas las respuestas con;?
 Para la consulta prelacion_total(ma1111, X), Prolog devuelve soluciones indefinidamente 
 cada vez que se pide la siguiente con ; (repitiendo materias una y otra vez, incluyendo 
 X = ma1111), y nunca termina ni devuelve false. Prolog recorre el árbol de búsqueda en 
@@ -32,7 +33,7 @@ prelacion_total(ma1111, X). Como no existe registro de nodos visitados, se gener
 idéntico al inicial a mayor profundidad, creando una rama infinita que continúa arrojando 
 las mismas respuestas en ciclo cada vez que ve ;.
 
---- Segunda pregunta
+--- Segunda pregunta  ¿Y con prelacion_total(ci3661, ma1111)?
 Para la consulta prelacion_total(ci3661, ma1111), Prolog devuelve de inmediato false. En prelaciones.pl, 
 ci3661 no tiene ningún hecho, prela(ci3661, B)(es un nodo sumidero/terminal del grafo original). 
 Al evaluar prelacion_total(ci3661, ma1111), primero prueba la cláusula base prela(ci3661, ma1111), 
@@ -40,7 +41,7 @@ que falla inmediatamente porque no existe ese hecho. Luego prueba la cláusula r
 prelacion_total(Z, ma1111). La primera meta prela(ci3661, Z) también falla porque ci3661 no 
 prela a ninguna materia, por lo que esta consulta termina inmediatamente devolviendo false.
 
---- Tercera pregunta
+--- Tercera pregunta ¿Cambia algo si inviertes el orden de las dos cláusulas de tu prelacion_total?
 Sin el ciclo devuelve exactamente las mismas respuestas, pero en otro orden (primero las más 
 lejanas/profundas y por último las prelaciones directas), y al pedir más con ; termina correctamente 
 en false. Prolog prueba las cláusulas de arriba abajo y recorre el árbol en profundidad. 
@@ -54,7 +55,7 @@ prelacion_total(Z, X) antes de intentar el caso base. Al existir el ciclo ma1111
 la primera rama izquierda del árbol de búsqueda es infinita; el motor nunca llega al fondo ni hace 
 backtracking hacia la segunda cláusula.
 
---- Cuarta pregunta
+--- Cuarta pregunta  ¿Y si inviertes el orden de los objetivos en la cláusula recursiva?
 Para prelacion_total(ma1111, X) sin ciclo, primero entrega las prelaciones directas con la cláusula 
 base (X = ma1112, X = ci2525) y, al pedir más respuestas con ;, devuelve todas las demás materias 
 alcanzables (en orden creciente según la longitud del camino: primero a distancia 2, luego 3, etc.). 
@@ -74,3 +75,20 @@ false de inmediato, ahora se cuelga de inmediato sin terminar. Al fallar el caso
 entra a la cláusula recursiva y evalúa primero prelacion_total(Z, ma1111) antes de comprobar prela(ci3661, Z). 
 Como prela(ci3661, Z) siempre falla (y sin ciclo prela(Z, ma1111) tampoco existe), la recursión por la izquierda 
 sigue desplegando nuevas llamadas a prelacion_total(Z', ma1111) indefinidamente hasta agotar la pila
+
+
+Respuesta 2.c)
+
+--- Pregunta ¿cuántas veces responde aplazado(kyoko) si pides más respuestas con ;? ¿Por qué? ¿Es un error? 
+Con el código definido para aplazado/1 y los hechos de academico.pl, la consulta aplazado(kyoko). 
+tiene éxito 2 veces (responde true dos veces al pedir más respuestas con ;, y al pedir una tercera termina con false).
+Esto cocurre porque en academico.pl, kyoko tiene dos hechos nota/3 con calificación menor a 50:
+  nota(kyoko, ma1111, 35). (35 < 50 se cumple → primer true)
+  nota(kyoko, ci3725, 48). (48 < 50 se cumple → segundo true)
+Al ver ; tras el primer éxito, el motor de Prolog hace backtracking (retrocede al punto de 
+elección en nota(kyoko, _Materia, Nota)), prueba la siguiente cláusula candidata. 
+Al encontrar la segunda nota menor que 50, vuelve a tener éxito; al pedir otra más y no quedar más 
+hechos nota/3 que unifiquen con kyoko, responde false.
+No es un error. Es el comportamiento normal y esperado de la resolución y el backtracking en 
+profundidad de Prolog, cada vía o hecho de la base de conocimiento que satisface el cuerpo de la 
+regla produce una solución al pedir más respuestas con ;.

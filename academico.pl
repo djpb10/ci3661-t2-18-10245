@@ -67,9 +67,32 @@ aprobado(Estudiante, Materia) :-
     Nota >= 50.
 
 % aplazado(?Estudiante)
+% Estudiante tiene registrada al menos una nota
+% estrictamente menor que 50 en alguna materia.
+aplazado(Estudiante) :-
+    % Busca una nota de Estudiante en alguna materia y comprueba que sea menor a 50.
+    nota(Estudiante, _Materia, Nota),
+    Nota < 50.
 
 % aprobo_todas(?Estudiante, +Materias)
+% Estudiante aprobó cada una de las materias que
+% pertenecen a la lista Materias.
+% Caso base: la lista vacía de materias se satisface sin exigir aprobaciones.
+aprobo_todas(_Estudiante, []).
+% Caso recursivo: aprueba la cabeza Materia y luego el resto de la lista Cola.
+aprobo_todas(Estudiante, [Materia | Cola]) :-
+    % Verifica que Estudiante haya aprobado el primer elemento de la lista.
+    aprobado(Estudiante, Materia),
+    % Resuelve recursivamente sobre la cola restante de materias.
+    aprobo_todas(Estudiante, Cola).
 
 % puede_inscribir(?Estudiante, ?Materia)
+% Materia tiene una lista de requisitos registrada y
+% Estudiante aprobó todas las materias de dicha lista.
+puede_inscribir(Estudiante, Materia) :-
+    % Obtiene la lista de prelaciones directas registradas para Materia.
+    requisitos(Materia, Requisitos),
+    % Comprueba que Estudiante haya aprobado todas las materias en Requisitos.
+    aprobo_todas(Estudiante, Requisitos).
 
 % companeros(?E1, ?E2)
