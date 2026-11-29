@@ -47,8 +47,24 @@ requisitos(ci2525, [ma1111]).
 % ------------------------------------------------- Problema 2
 
 % profesor_de(?Profesor, ?Estudiante)
+% Profesor le da o le dio clases a Estudiante en alguna
+% materia registrada en la base de conocimiento.
+profesor_de(Profesor, Estudiante) :-
+    % Liga Materia y Profesor a partir de un hecho dicta/2.
+    dicta(Profesor, Materia),
+    % Verifica que Estudiante curse o haya cursado esa misma Materia.
+    cursa(Estudiante, Materia).
 
 % aprobado(?Estudiante, ?Materia)
+% Estudiante cursó Materia y obtuvo una nota numérica
+% mayor o igual a 50.
+aprobado(Estudiante, Materia) :-
+    % Exige que exista la inscripción en cursa/2 para Estudiante y Materia.
+    cursa(Estudiante, Materia),
+    % Obtiene la calificación asociada a Estudiante y Materia.
+    nota(Estudiante, Materia, Nota),
+    % Evalúa aritméticamente que Nota sea al menos 50.
+    Nota >= 50.
 
 % aplazado(?Estudiante)
 
