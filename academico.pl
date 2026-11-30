@@ -96,3 +96,12 @@ puede_inscribir(Estudiante, Materia) :-
     aprobo_todas(Estudiante, Requisitos).
 
 % companeros(?E1, ?E2)
+% E1 y E2 son estudiantes distintos que cursan o
+% cursaron al menos una misma materia.
+companeros(E1, E2) :-
+    % Liga E1 y Materia a partir de una inscripción existente.
+    cursa(E1, Materia),
+    % Liga E2 a una inscripción en la misma Materia.
+    cursa(E2, Materia),
+    % Comprueba al final que los términos E1 y E2 no sean idénticos.
+    E1 \== E2.

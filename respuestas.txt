@@ -92,3 +92,39 @@ hechos nota/3 que unifiquen con kyoko, responde false.
 No es un error. Es el comportamiento normal y esperado de la resolución y el backtracking en 
 profundidad de Prolog, cada vía o hecho de la base de conocimiento que satisface el cuerpo de la 
 regla produce una solución al pedir más respuestas con ;.
+
+
+Respuestas 2.e)
+
+--- Pregunta ¿por qué companeros(madoka, homura) tiene éxito más de una vez?
+Tiene éxito 2 veces porque en academico.pl existen dos materias distintas que ambas tienen 
+registradas en cursa/2:
+    ci2613: se satisfacen cursa(madoka, ci2613) y cursa(homura, ci2613) (primer true).
+    ci3661: al pedir otra solución con ;, Prolog hace backtracking hasta el punto de elección de 
+    cursa(madoka, Materia), avanza al siguiente hecho en común y satisface cursa(madoka, ci3661) y 
+    cursa(homura, ci3661) (segundo true).
+Como la variable Materia aparece en el cuerpo de la regla pero no en la cabeza, cada materia compartida 
+genera una derivación exitosa independiente en el árbol de búsqueda.
+
+--- Pregunta ¿Qué pasa si la condición E1 \== E2 va al principio de la regla en vez de al final?
+El operador \== evalúa no identidad sintáctica en el instante en que se ejecuta, sin esperar ni ligar 
+variables. Su comportamiento cambia radicalmente según si los argumentos están instanciados o son 
+variables libres al hacer la consulta:
+
+  Con variables libres (?- companeros(X, Y).):
+    Al principio: X e Y son dos variables libres distintas (X \== Y es true de inmediato). 
+    Luego Prolog liga X e Y en cursa/2, pero ya no vuelve a comprobar si quedaron iguales. 
+    Como resultado, produce respuestas incorrectas donde un estudiante es compañero de sí mismo, 
+    como X = madoka, Y = madoka.
+
+    Al final: cursa/2 liga primero X e Y a átomos concretos, y luego X \== Y descarta los casos 
+    en que ambos unificaron con el mismo estudiante (como madoka \== madoka, que falla y dispara backtracking)
+
+  Con constantes distintas (?- companeros(madoka, homura).):
+    Funciona igual en ambas posiciones, ya que madoka y homura están ligados desde el inicio y madoka 
+    \== homura siempre es true.
+
+  Con constantes idénticas (?- companeros(madoka, madoka).):
+    Al principio: falla (false) inmediatamente antes de buscar en cursa/2, evitando recorrer hechos innecesariamente.
+
+    Al final: busca las materias de madoka y falla recién al evaluar madoka \== madoka.
